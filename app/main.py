@@ -1,9 +1,10 @@
-﻿import json
+import json
 import logging
 import os
 import time
 from datetime import datetime, timezone
 from fastapi import FastAPI, Request
+
 
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
@@ -16,6 +17,7 @@ class JsonFormatter(logging.Formatter):
         }
         return json.dumps(log_record)
 
+
 handler = logging.StreamHandler()
 handler.setFormatter(JsonFormatter())
 logger = logging.getLogger("app")
@@ -24,13 +26,17 @@ logger.handlers = [handler]
 
 app = FastAPI(title="Cloud Service Starter")
 
+
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
     start = time.time()
     response = await call_next(request)
     duration_ms = round((time.time() - start) * 1000, 2)
-    logger.info(f"{request.method} {request.url.path} status={response.status_code} duration_ms={duration_ms}")
+    logger.info(
+        f"{request.method} {request.url.path} status={response.status_code} duration_ms={duration_ms}"
+    )
     return response
+
 
 @app.get("/health")
 def health_check():

@@ -1,8 +1,9 @@
-﻿import json
+import json
 import logging
 import os
 import time
 from datetime import datetime, timezone
+
 
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
@@ -14,11 +15,13 @@ class JsonFormatter(logging.Formatter):
             "message": record.getMessage(),
         })
 
+
 handler = logging.StreamHandler()
 handler.setFormatter(JsonFormatter())
 logger = logging.getLogger("worker")
 logger.setLevel(os.getenv("LOG_LEVEL", "INFO"))
 logger.handlers = [handler]
+
 
 def run_worker():
     interval = int(os.getenv("WORKER_INTERVAL_SECONDS", "10"))
@@ -28,6 +31,7 @@ def run_worker():
         tick += 1
         logger.info(f"Heartbeat processed tick={tick}")
         time.sleep(interval)
+
 
 if __name__ == "__main__":
     run_worker()
